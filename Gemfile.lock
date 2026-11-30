@@ -103,14 +103,14 @@ GEM
     rubydex (0.4.1-arm64-darwin)
     rubydex (0.4.1-x86_64-darwin)
     rubydex (0.4.1-x86_64-linux)
-    sorbet (0.6.13707)
-      sorbet-static (= 0.6.13707)
-    sorbet-runtime (0.6.13707)
-    sorbet-static (0.6.13707-universal-darwin)
-    sorbet-static (0.6.13707-x86_64-linux)
-    sorbet-static-and-runtime (0.6.13707)
-      sorbet (= 0.6.13707)
-      sorbet-runtime (= 0.6.13707)
+    sorbet (0.6.13729)
+      sorbet-static (= 0.6.13729)
+    sorbet-runtime (0.6.13729)
+    sorbet-static (0.6.13729-universal-darwin)
+    sorbet-static (0.6.13729-x86_64-linux)
+    sorbet-static-and-runtime (0.6.13729)
+      sorbet (= 0.6.13729)
+      sorbet-runtime (= 0.6.13729)
     stringio (3.2.0)
     tapioca (0.20.0)
       benchmark
@@ -197,11 +197,11 @@ CHECKSUMS
   rubydex (0.4.1-arm64-darwin) sha256=d23720253876d88fb98954e5d3a1ef9696a269697acf50e3ab53cdfbb2b66b96
   rubydex (0.4.1-x86_64-darwin) sha256=a9681db5bc9be6a62f226d96d6889b6b600d0b09e7576391702aafd29912145b
   rubydex (0.4.1-x86_64-linux) sha256=4e2c8398c9fc585485b54edd28f5ecf76b5a02255e177b6f8402e9d2afffd51b
-  sorbet (0.6.13707) sha256=33f2b89f6589e395353e6e2dcaa53bab2e0f8d40a07ca71e05bd313d16daed1b
-  sorbet-runtime (0.6.13707) sha256=33681e5d8bb46d6d6b7eb1adb67ed697a6e3e4c2f43af89048f4607979ef7f5c
-  sorbet-static (0.6.13707-universal-darwin) sha256=c41e3e2bfcf9e9e33794ad8b5b4e607313c2a0438883151ffbecc8f2f58be118
-  sorbet-static (0.6.13707-x86_64-linux) sha256=ecc81144d52dca9c7ab196c7a9f60b73489367df7bd055197332d6227514197a
-  sorbet-static-and-runtime (0.6.13707) sha256=5c8af2689b503c65366438cafdc30670b29957f4f7d6bdc1352f710f10177ec7
+  sorbet (0.6.13729) sha256=88cf30748f6aa67b2ad80c96ca0d0f8c1316fbb7d4faa44dc8b6a8a328e9dd8d
+  sorbet-runtime (0.6.13729) sha256=96938487809ede21e6d5a52a9360243995e3a92d9aa2ce610cc741c795865892
+  sorbet-static (0.6.13729-universal-darwin) sha256=2e61aa1e2eea7a2d64b944442d7f9e56ca49300c33a0e8d8d81ea10ba89f7a10
+  sorbet-static (0.6.13729-x86_64-linux) sha256=8089f3cdf4cd445aaa9ea9008413856618616d53478f5e7e7854d7763c561158
+  sorbet-static-and-runtime (0.6.13729) sha256=9e07a79d3d9b1a4ccf77fafef23f1bf93ef8aae12ca348967dd5e3ebe9fa9926
   spoom (1.8.14)
   stringio (3.2.0) sha256=c37cb2e58b4ffbd33fe5cd948c05934af997b36e0b6ca6fdf43afa234cf222e1
   tapioca (0.20.0) sha256=b375ed7bf51d2c86c09543eafedd0de85513634187c0f7a062615af8bb9347a0
