@@ -9,7 +9,11 @@ module Spoom
   class << self
     #: (String ruby, file: String) -> [Prism::Node, Array[Prism::Comment]]
     def parse_ruby(ruby, file:)
-      result = Prism.parse(ruby)
+      result = if Prism::VERSION.to_i >= 2
+        Prism.parse(ruby, attach_comments: true)
+      else
+        Prism.parse(ruby)
+      end
 
       unless result.success?
         message = +"Error while parsing #{file}:\n"
@@ -19,7 +23,7 @@ module Spoom
         raise ParseError, message
       end
 
-      result.attach_comments!
+      result.attach_comments! if Prism::VERSION.to_i < 2
 
       [result.value, result.comments]
     end

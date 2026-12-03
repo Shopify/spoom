@@ -104,12 +104,13 @@ module Spoom
 
     class TypeAlias < Comment; end
 
+    # @requires_ancestor: Spoom::Visitor
     module ExtractRBSComments
       #: (Prism::Node) -> Comments
       def node_rbs_comments(node)
         res = Comments.new
 
-        comments = node.location.leading_comments.reverse
+        comments = leading_comments(node).reverse
         return res if comments.empty?
 
         continuation_comments = [] #: Array[Prism::Comment]
