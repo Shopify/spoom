@@ -5,10 +5,40 @@ require "prism"
 
 module Spoom
   class Visitor < Prism::Visitor
+    #: -> void
+    def initialize
+      super
+      @leading_comments = {} #: Hash[Integer, Array[Prism::Comment]]
+    end
+
+    #: (Prism::Node? node) -> void
+    def visit(node)
+      @leading_comments.clear if node.is_a?(Prism::ProgramNode)
+      super
+    end
+
+    #: (Prism::Node node) -> Array[Prism::Comment]
+    def leading_comments(node)
+      return node.location.leading_comments if Prism::VERSION.to_i < 2
+
+      @leading_comments.fetch(node.node_id, [])
+    end
+
+    #: (Prism::Node node) -> Array[Prism::Comment]
+    def trailing_comments(node)
+      return node.location.trailing_comments if Prism::VERSION.to_i < 2
+
+      node.comments.select { |comment| comment.location.start_line == node.location.end_line }
+    end
+
     # @override
     #: (Prism::Node node) -> void
     def visit_child_nodes(node)
-      node.child_nodes.compact.each { |node| visit(node) }
+      children = node.child_nodes.compact
+      if Prism::VERSION.to_i >= 2 && node.is_a?(Prism::StatementsNode) && (first = children.first)
+        @leading_comments[first.node_id] = node.comments
+      end
+      children.each { |child| visit(child) }
     end
 
     # @override
