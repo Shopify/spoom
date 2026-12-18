@@ -4266,9 +4266,6 @@ class Spoom::Visitor < ::Prism::Visitor
   sig { override.params(node: ::Prism::MatchWriteNode).void }
   def visit_match_write_node(node); end
 
-  sig { override.params(node: ::Prism::MissingNode).void }
-  def visit_missing_node(node); end
-
   sig { override.params(node: ::Prism::ModuleNode).void }
   def visit_module_node(node); end
 

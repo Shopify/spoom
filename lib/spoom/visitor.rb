@@ -5,15 +5,28 @@ require "prism"
 
 module Spoom
   class Visitor < Prism::Visitor
+    # Prism 1's comment_targets: a node's child nodes and its keyword and name locations.
+    COMMENT_TARGET_FIELDS = [
+      Prism::Reflection::NodeField,
+      Prism::Reflection::OptionalNodeField,
+      Prism::Reflection::NodeListField,
+      Prism::Reflection::LocationField,
+      Prism::Reflection::OptionalLocationField,
+    ].freeze #: Array[singleton(Prism::Reflection::Field)]
+
     #: -> void
     def initialize
       super
       @leading_comments = {} #: Hash[Integer, Array[Prism::Comment]]
+      @trailing_comments = {} #: Hash[Integer, Array[Prism::Comment]]
+      @comments_attached = false #: bool
     end
 
     #: (Prism::Node? node) -> void
     def visit(node)
-      @leading_comments.clear if node.is_a?(Prism::ProgramNode)
+      if node && Prism::VERSION.to_i >= 2 && (node.is_a?(Prism::ProgramNode) || !@comments_attached)
+        attach_comments(node)
+      end
       super
     end
 
@@ -28,17 +41,13 @@ module Spoom
     def trailing_comments(node)
       return node.location.trailing_comments if Prism::VERSION.to_i < 2
 
-      node.comments.select { |comment| comment.location.start_line == node.location.end_line }
+      @trailing_comments.fetch(node.node_id, [])
     end
 
     # @override
     #: (Prism::Node node) -> void
     def visit_child_nodes(node)
-      children = node.child_nodes.compact
-      if Prism::VERSION.to_i >= 2 && node.is_a?(Prism::StatementsNode) && (first = children.first)
-        @leading_comments[first.node_id] = node.comments
-      end
-      children.each { |child| visit(child) }
+      node.child_nodes.compact.each { |child| visit(child) }
     end
 
     # @override
@@ -642,12 +651,6 @@ module Spoom
     end
 
     # @override
-    #: (Prism::MissingNode node) -> void
-    def visit_missing_node(node)
-      visit_child_nodes(node)
-    end
-
-    # @override
     #: (Prism::ModuleNode node) -> void
     def visit_module_node(node)
       visit_child_nodes(node)
@@ -927,6 +930,82 @@ module Spoom
     #: (Prism::YieldNode node) -> void
     def visit_yield_node(node)
       visit_child_nodes(node)
+    end
+
+    private
+
+    # Prism 2 dropped attach_comments!, which gave each comment to the node
+    # before or after it. This is its algorithm (prism 1.9,
+    # lib/prism/parse_result/comments.rb), with each node's comment_targets
+    # rebuilt from Prism::Reflection. Comments Prism 1 gave to a keyword or name
+    # location, such as `def foo # note`, stay unattached as they were.
+    #: (Prism::Node root) -> void
+    def attach_comments(root)
+      @leading_comments.clear
+      @trailing_comments.clear
+      @comments_attached = true
+      comments = [] #: Array[Prism::Comment]
+      queue = [root]
+      while (node = queue.shift)
+        comments.concat(node.comments)
+        queue.concat(node.compact_child_nodes)
+      end
+      comments.each do |comment|
+        preceding, enclosing, following = nearest_comment_targets(root, comment)
+        target, map = if comment.trailing?
+          preceding ? [preceding, @trailing_comments] : [following || enclosing, @leading_comments]
+        elsif following
+          [following, @leading_comments]
+        elsif preceding
+          [preceding, @trailing_comments]
+        else
+          [enclosing, @leading_comments]
+        end
+        (map[target.node_id] ||= []) << comment if target.is_a?(Prism::Node)
+      end
+    end
+
+    #: (Prism::Node node, Prism::Comment comment) -> [(Prism::Node | Prism::Location)?, Prism::Node, (Prism::Node | Prism::Location)?]
+    def nearest_comment_targets(node, comment)
+      comment_start = comment.location.start_offset
+      comment_end = comment.location.end_offset
+      targets = comment_targets(node).sort_by(&:start_offset)
+      preceding = nil #: (Prism::Node | Prism::Location)?
+      following = nil #: (Prism::Node | Prism::Location)?
+      left = 0
+      right = targets.length
+      while left < right
+        middle = (left + right) / 2
+        target = targets.fetch(middle)
+        if target.is_a?(Prism::Node) && target.start_offset <= comment_start && comment_end <= target.end_offset
+          return nearest_comment_targets(target, comment)
+        end
+
+        if target.end_offset <= comment_start
+          preceding = target
+          left = middle + 1
+        elsif comment_end <= target.start_offset
+          following = target
+          right = middle
+        else
+          break
+        end
+      end
+      [preceding, node, following]
+    end
+
+    #: (Prism::Node node) -> Array[Prism::Node | Prism::Location]
+    def comment_targets(node)
+      Prism::Reflection.fields_for(node.class).flat_map do |field|
+        next [] unless COMMENT_TARGET_FIELDS.include?(field.class)
+
+        value = node.public_send(field.name)
+        case value
+        when Prism::StatementsNode then value.body
+        when Array then value
+        else [value].compact
+        end
+      end
     end
   end
 end
