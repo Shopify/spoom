@@ -2981,6 +2981,8 @@ class Spoom::RBS::Comments
 end
 
 module Spoom::RBS::ExtractRBSComments
+  requires_ancestor { Spoom::Visitor }
+
   sig { params(node: ::Prism::Node).returns(::Spoom::RBS::Comments) }
   def node_rbs_comments(node); end
 end
@@ -3963,6 +3965,18 @@ end
 Spoom::VERSION = T.let(T.unsafe(nil), String)
 
 class Spoom::Visitor < ::Prism::Visitor
+  sig { void }
+  def initialize; end
+
+  sig { params(node: ::Prism::Node).returns(T::Array[::Prism::Comment]) }
+  def leading_comments(node); end
+
+  sig { params(node: ::Prism::Node).returns(T::Array[::Prism::Comment]) }
+  def trailing_comments(node); end
+
+  sig { params(node: T.nilable(::Prism::Node)).void }
+  def visit(node); end
+
   sig { override.params(node: ::Prism::AliasGlobalVariableNode).void }
   def visit_alias_global_variable_node(node); end
 
@@ -4406,4 +4420,22 @@ class Spoom::Visitor < ::Prism::Visitor
 
   sig { override.params(node: ::Prism::YieldNode).void }
   def visit_yield_node(node); end
+
+  private
+
+  sig { params(root: ::Prism::Node).void }
+  def attach_comments(root); end
+
+  sig { params(node: ::Prism::Node).returns(T::Array[T.any(::Prism::Location, ::Prism::Node)]) }
+  def comment_targets(node); end
+
+  sig do
+    params(
+      node: ::Prism::Node,
+      comment: ::Prism::Comment
+    ).returns([T.nilable(T.any(::Prism::Location, ::Prism::Node)), ::Prism::Node, T.nilable(T.any(::Prism::Location, ::Prism::Node))])
+  end
+  def nearest_comment_targets(node, comment); end
 end
+
+Spoom::Visitor::COMMENT_TARGET_FIELDS = T.let(T.unsafe(nil), Array)
