@@ -184,6 +184,19 @@ module Spoom
           assert_equal(1, metrics["rbs_cast"])
         end
 
+        def test_collects_metrics_about_rbs_assertions_on_expressions_without_children
+          metrics = collect_metrics do |context|
+            context.write!("foo.rb", <<~RUBY)
+              foo #: as Integer
+              @bar #: as !nil
+            RUBY
+          end
+
+          assert_equal(2, metrics["rbs_assertions"])
+          assert_equal(1, metrics["rbs_cast"])
+          assert_equal(1, metrics["rbs_must"])
+        end
+
         private
 
         #: { (Context) -> void } -> Counters

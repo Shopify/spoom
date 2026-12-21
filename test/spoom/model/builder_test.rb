@@ -463,6 +463,21 @@ module Spoom
         assert_equal(["   comment8"], comments_for(model, "m1"))
       end
 
+      def test_comments_on_the_definition_line_are_not_documentation
+        model = model(<<~RB)
+          # comment1
+          def m1 # not comment
+          end
+
+          def m2 # not comment
+            # not comment
+          end
+        RB
+
+        assert_equal(["comment1"], comments_for(model, "m1"))
+        assert_empty(comments_for(model, "m2"))
+      end
+
       private
 
       #: (String rb) -> Model
