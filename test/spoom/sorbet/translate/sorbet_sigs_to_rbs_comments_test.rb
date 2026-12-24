@@ -669,7 +669,8 @@ module Spoom
             sorbet_sigs_to_rbs_comments(contents)
           end
           assert_equal(
-            "Type parameter `Credential` collides with a constant or class type member. Rename the type parameter to avoid the collision.",
+            "Type parameter `Credential` collides with a constant or class type member. " \
+            "Rename the type parameter to avoid the collision.",
             error.message,
           )
         end
@@ -696,7 +697,8 @@ module Spoom
             sorbet_sigs_to_rbs_comments(contents)
           end
           assert_equal(
-            "Type parameter `Elem` collides with a constant or class type member. Rename the type parameter to avoid the collision.",
+            "Type parameter `Elem` collides with a constant or class type member. " \
+            "Rename the type parameter to avoid the collision.",
             error.message,
           )
         end

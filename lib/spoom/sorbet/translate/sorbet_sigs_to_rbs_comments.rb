@@ -403,7 +403,9 @@ module Spoom
           sig.type_params.each do |type_param|
             next unless occupied.any? { |name| name == type_param || name.start_with?("#{type_param}::") }
 
-            raise Error, "Type parameter `#{type_param}` collides with a constant or class type member. Rename the type parameter to avoid the collision."
+            raise Error,
+              "Type parameter `#{type_param}` collides with a constant or class type member. " \
+              "Rename the type parameter to avoid the collision."
           end
         end
 
