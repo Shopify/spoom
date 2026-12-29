@@ -263,7 +263,7 @@ module Spoom
         last_line = node.location.start_line
         comments = []
 
-        node.location.leading_comments.reverse_each do |comment|
+        leading_comments(node).reverse_each do |comment|
           if comment.location.start_line < last_line - 1
             break
           end

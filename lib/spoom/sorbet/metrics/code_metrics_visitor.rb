@@ -50,7 +50,7 @@ module Spoom
         def visit(node)
           return if node.nil?
 
-          node.location.trailing_comments.each do |comment|
+          trailing_comments(node).each do |comment|
             text = comment.slice.strip
             next unless text.start_with?("#:")
 
